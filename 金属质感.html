@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+
+<title>古月智能体AI｜金属质感IP提示词生成器</title>
+<meta name="description" content="金属质感IP三视图提示词生成器，一键生成10组可用于即梦AI的高质量工业风IP提示词">
+
+<style>
+body{
+  font-family:"Microsoft YaHei";
+  background: linear-gradient(135deg,#0a0a0a,#1a1a2e);
+  color:#fff;
+  margin:0;
+}
+
+.header{
+  padding:15px 30px;
+  background:rgba(255,255,255,0.05);
+  font-size:18px;
+  font-weight:bold;
+}
+
+.container{
+  padding:30px;
+}
+
+.input-box{
+  background:rgba(255,255,255,0.05);
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+
+input{
+  width:260px;
+  padding:12px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  background:#111;
+  color:#fff;
+}
+
+button{
+  padding:12px 18px;
+  border:none;
+  border-radius:8px;
+  background: linear-gradient(135deg,#00f0ff,#8a2be2);
+  color:#fff;
+  cursor:pointer;
+  margin:5px;
+}
+
+button:hover{
+  opacity:0.85;
+}
+
+.card{
+  background:rgba(255,255,255,0.05);
+  padding:15px;
+  border-radius:12px;
+  margin-bottom:15px;
+  position:relative;
+}
+
+.copy{
+  position:absolute;
+  right:10px;
+  top:10px;
+  background:#222;
+  padding:5px 10px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:12px;
+}
+
+.copy:hover{
+  background:#444;
+}
+
+textarea{
+  width:100%;
+  height:280px;
+  background:#0f0f0f;
+  color:#00f0ff;
+  border:none;
+  padding:10px;
+  border-radius:8px;
+  margin-top:10px;
+  font-size:12px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">古月智能体AI｜金属质感IP提示词生成器</div>
+
+<div class="container">
+
+<div class="input-box">
+  <input id="name" placeholder="IP名称（必填）">
+  <input id="industry" placeholder="行业属性（必填）">
+  <input id="desc" placeholder="IP描述 / 功能设定（必填）">
+
+  <br>
+
+  <button onclick="generate()">生成10组提示词</button>
+  <button onclick="copyAll()">一键复制全部</button>
+</div>
+
+<div id="output"></div>
+
+</div>
+
+<script>
+
+/* ========= 变体库 ========= */
+
+const 配色库 = [
+"钛银+冷蓝","枪灰+荧光蓝","香槟金+暖白",
+"深空黑+金属红","铬银+青绿点缀",
+"磨砂银+冰蓝","工业灰+橙色点光"
+];
+
+const 细节库 = [
+"金属徽章结构细节","轻工业模块化拼接",
+"简化铆钉与连接结构","柔化金属边缘处理",
+"局部发光金属线条","精密机械纹理简化"
+];
+
+function random(arr){
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+
+/* ========= 核心Prompt ========= */
+
+function buildPrompt(name, industry, desc, color, detail){
+
+return `金属质感IP形象设计，${name}，融合${industry}行业属性与${desc}设定，
+基于金属材质进行Q版化与拟人化视觉重构，
+
+核心风格：金属质感 + Q版可爱化融合设计，
+
+结构比例：
+1:3 或 1:2 头身比例，轻力量感与可爱感平衡，
+
+材质表现：
+哑光金属为主，降低高反光，
+避免冷硬工业风，强调柔和科技感，
+金属表面简化处理（去复杂划痕与腐蚀效果），
+
+配色系统：
+${color}，中性金属色 + 柔和辅助色点缀，
+
+三排三视图构图（严格一致）：
+第一排：高质量金属质感渲染风格彩色三视图（正面、侧面、背面）
+第二排：彩色矢量插画/扁平风三视图（正面、侧面、背面）
+第三排：黑白线稿三视图（正面、侧面、背面），结构完全一致
+
+角色设定：
+Q版造型，圆润边缘无尖角，
+大眼睛圆润设计，小嘴比例，
+可加入金属徽章 / 挂饰 / 工业小配件，
+
+情绪表达：
+科技感 + 品牌感 + 亲和力统一，
+
+细节强化：
+${detail}，
+
+适用场景：
+工业IP / 科技品牌 / 高端视觉延展 / 产品IP化 / 周边开发，
+
+画面要求：
+背景纯色或轻纹理，构图干净统一，突出IP主体，
+
+输出要求：
+8K高清，商业级画质，可直接用于即梦AI生成`;
+}
+
+/* ========= 生成逻辑 ========= */
+
+let allText = "";
+
+function generate(){
+
+  let name = document.getElementById("name").value.trim();
+  let industry = document.getElementById("industry").value.trim();
+  let desc = document.getElementById("desc").value.trim();
+
+  if(!name || !industry || !desc){
+    alert("请填写完整信息");
+    return;
+  }
+
+  let html = "";
+  allText = "";
+
+  for(let i=1;i<=10;i++){
+
+    let prompt = buildPrompt(
+      name,
+      industry,
+      desc,
+      random(配色库),
+      random(细节库)
+    );
+
+    let text = `【第${i}组】\n${prompt}`;
+
+    allText += text + "\n\n";
+
+    html += `
+    <div class="card">
+      <div class="copy" onclick="copyOne(this)">复制</div>
+      <b>第${i}组</b>
+      <textarea>${text}</textarea>
+    </div>
+    `;
+  }
+
+  document.getElementById("output").innerHTML = html;
+}
+
+/* ========= 复制功能 ========= */
+
+function copyOne(btn){
+  let text = btn.parentElement.querySelector("textarea").value;
+
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.innerText="已复制";
+    setTimeout(()=>btn.innerText="复制",1000);
+  });
+}
+
+function copyAll(){
+  if(!allText){
+    alert("请先生成提示词");
+    return;
+  }
+
+  navigator.clipboard.writeText(allText).then(()=>{
+    alert("已复制全部提示词");
+  });
+}
+
+</script>
+
+</body>
+</html>
